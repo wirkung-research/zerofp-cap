@@ -18,3 +18,5 @@ keywords:
   - rational-sos
   - lattice-gauge-certificates
   - smt-lib2-unsat
+version: "1.0.0"
+doi: "10.5281/zenodo.25182506"

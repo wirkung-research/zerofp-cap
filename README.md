@@ -10,7 +10,9 @@ license_link: LICENSE
 **Affiliation:** Wirkung Inc. (`wirku.ng`)  
 **Contact / Commercial Licensing:** `david@wirku.ng`  
 **License:** `PolyForm-Noncommercial-1.0.0` (see [`LICENSE`](LICENSE))  
-**Monograph:** [`paper/ZeroFP-CAP.pdf`](paper/ZeroFP-CAP.pdf)
+**Monograph:** [`paper/ZeroFP-CAP.pdf`](paper/ZeroFP-CAP.pdf)  
+**Zenodo Preprint DOI (CERN):** [`10.5281/zenodo.25182500`](https://doi.org/10.5281/zenodo.25182500)  
+**Zenodo Archive DOI (CERN):** [`10.5281/zenodo.25182506`](https://doi.org/10.5281/zenodo.25182506)
 
 `zerofp-cap` provides a standalone C++17 Zero-FP (`HW_FP === 0`, `BLAS === 0`) verification library, a sanitized `32`-item zero-float JSON certificate corpus (`15` files), and an `18`-file standalone SMT-LIB 2.6 `UNSAT` corpus indexed in [`CATALOG.json`](CATALOG.json) (`merkle_root = 67c7c4a6d52e7703ca567ba4bb1b512bc22c511b99e2793e273c55d8fc20546c`).
 

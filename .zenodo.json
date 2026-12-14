@@ -1,0 +1,47 @@
+{
+  "title": "zerofp-cap (v1.0.0 Clean-Room Archive): Zero-Float C++17 DyadicBall<8,384> Verifier, OP31 15-Prime SWAR CRT, Q19-Q22 Rational SOS, and YM23-YM27 SMT-LIB2 UNSAT Corpus",
+  "upload_type": "dataset",
+  "version": "1.0.0",
+  "publication_date": "2026-12-14",
+  "access_right": "open",
+  "license": "polyform-noncommercial-1.0.0",
+  "creators": [
+    {
+      "name": "Foss, David Tom",
+      "affiliation": "Wirkung Inc.",
+      "orcid": "0009-0004-0289-7154"
+    }
+  ],
+  "description": "Standalone zero-float C++17 computer-assisted proof verifier (HW_FP=0, BLAS=0) and reproducible certificate corpus comprising 15 zero-float JSON wire certificates (32 verified items) and 18 standalone SMT-LIB2 proof obligations all replayed unsat by Z3 4.15.4 (SHA-256 Merkle root 67c7c4a6d52e7703ca567ba4bb1b512bc22c511b99e2793e273c55d8fc20546c). Implements Species S1 (signed 512-bit DyadicBall<8,384> outward-rounded interval and Krawczyk contraction arithmetic strictly rejecting IEEE-754 floats), Species S2 (OP31 15-prime SWAR CRT exact modular lifting across 32,768 cases with diff=0 plus Q19-Q22 exact rational SOS finite-cluster spectral-gap certificates), and Species S3 (YM23-YM27 lattice/finite-volume 4-color 2-core and UV multiscale contraction bounds across all 13 compact simple Lie groups, explicitly distinguishing finite-volume/lattice theorems from the open continuum Yang-Mills existence and mass-gap problem). Companion monograph preprint DOI: https://doi.org/10.5281/zenodo.25182500. GitHub: https://github.com/wirkung-research/zerofp-cap | Hugging Face: https://huggingface.co/datasets/wirkung/zerofp-cap. License: PolyForm Noncommercial License 1.0.0 (polyform-noncommercial-1.0.0). Commercial licensing: david@wirku.ng.",
+  "keywords": [
+    "zero-float computer-assisted proofs",
+    "DyadicBall interval arithmetic",
+    "Krawczyk contraction",
+    "15-prime SWAR CRT",
+    "rational sum-of-squares",
+    "quantum spin gap",
+    "lattice gauge certificates",
+    "SMT-LIB2 Z3",
+    "Wirkung Inc."
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25182500",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/wirkung-research/zerofp-cap/tree/v1.0.0",
+      "relation": "isIdenticalTo",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/wirkung/zerofp-cap",
+      "relation": "isIdenticalTo",
+      "resource_type": "dataset",
+      "scheme": "url"
+    }
+  ]
+}
