@@ -1,0 +1,249 @@
+{
+  "schema": "wirkung.zerofp_cap.catalog.v1",
+  "author": "David Tom Foss",
+  "organization": "Wirkung Inc.",
+  "contact": "david@wirku.ng",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "merkle_algorithm": "sha256_binary_tree(leaf=0x00||rel_path||0x00||sha256_bytes, node=0x01||left||right)",
+  "merkle_root": "67c7c4a6d52e7703ca567ba4bb1b512bc22c511b99e2793e273c55d8fc20546c",
+  "totals": {
+    "cert_files": 15,
+    "cert_items_verified": 32,
+    "smt2_files": 18,
+    "smt2_z3_unsat": 18,
+    "z3_replayed": true,
+    "all_passed": true
+  },
+  "certificates": [
+    {
+      "path": "certs/krawczyk_abi_q384_radii_v1.json",
+      "bytes": 1236,
+      "sha256": "b7902219f2e615aaabf48e0b101dcfdc708390e558b250daa7c1b4b7330bf287",
+      "schema": "krawczyk_cap_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/krawczyk_hurwitz_2t_l2_v1.json",
+      "bytes": 884,
+      "sha256": "eaa8a7220b8caa9f4cab464d126f3f974917c8d4bb2ee123a00e429026c6bf4b",
+      "schema": "krawczyk_cap_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/krawczyk_nonhier_su2_rg_v1.json",
+      "bytes": 269,
+      "sha256": "cfa16928983a3f1b639de03368cd1fce47a06830e9bb8c5e50a553fb1d4c1570",
+      "schema": "krawczyk_cap_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/q19_2d_aklt_local_gaps_sos_v1.json",
+      "bytes": 330554,
+      "sha256": "764308c902f1003770379ee3aaf0f210dd629b7db295e4ba053d477094f3cca4",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 4,
+      "all_passed": true
+    },
+    {
+      "path": "certs/q19_2d_star_3_12_12_overlap_sos_v1.json",
+      "bytes": 159570,
+      "sha256": "d3c303a7f0b6c49b445ac7c2a9a2a8893430e8934d87c9051b64e371bc17b052",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/q20_spin3_su3_aklt_local_gaps_sos_v1.json",
+      "bytes": 372654,
+      "sha256": "6018ae0e584ab4e3a91c7fdb6d7bd407c1366b35106e1c954121bb8fa76eb25a",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 4,
+      "all_passed": true
+    },
+    {
+      "path": "certs/q21_sun_simplex_base_gaps_sos_v1.json",
+      "bytes": 334592,
+      "sha256": "1062e17d96c6af568760639f104b1380e7ef7e3821fd0f3769e260c6bc8a2680",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 2,
+      "all_passed": true
+    },
+    {
+      "path": "certs/q22_kagome_diamond_haldane_sos_v1.json",
+      "bytes": 85213,
+      "sha256": "681ee0260165d15da910f0fd68ca65dda4e39ab8a3a5d0de1cdcaa3430f75f00",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 2,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym23_4d_plaq_hessian_and_balaban_sos_v1.json",
+      "bytes": 88210,
+      "sha256": "06f9c90428e7296557b17c86fb002962c37d3c345dd96099bba1d6a79a3715ab",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 3,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym25_all_9_families_cartan_spd_v1.json",
+      "bytes": 12849,
+      "sha256": "c61ec68ec9cbbc801978559cf283cfb624c118d974839d296cf5bca425b51e02",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym25_balaban_neumann_tree_16x16_spd_v1.json",
+      "bytes": 44146,
+      "sha256": "0409572942a21f3f0481b83e2e096fd27773731649cbc713c16a79f8e501955d",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym26_star_decimation_obstruction_flips_v1.json",
+      "bytes": 242702,
+      "sha256": "b7b2f5f25d69545bccef842e538fef6540c637f5d09712a03df5c0787d02b798",
+      "schema": "obstruction_vector_v1",
+      "item_count": 8,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym26_wall1_balaban_dimock_ldlt_v1.json",
+      "bytes": 253994,
+      "sha256": "7e8ed00223936f62d48350d38bf485e5fe22da7c2e9108cddac514924cd96131",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym26_wall2b_all13_cartan_spd_v1.json",
+      "bytes": 12397,
+      "sha256": "3899e6dd28635aac276b769c4c2e9eb981c5cad94d4e1eec6ec7a68e8a9ebe49",
+      "schema": "rational_sos_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    },
+    {
+      "path": "certs/ym27_all13_4color_2core_and_uv_cauchy_cert_v1.json",
+      "bytes": 18715,
+      "sha256": "2d489c09caac4f35b6bf08b667860b70ac0768e1a47942c5cab8c09ab17fe790",
+      "schema": "ym27_all13_gauge_cert_v1",
+      "item_count": 1,
+      "all_passed": true
+    }
+  ],
+  "smt2_obligations": [
+    {
+      "path": "smt2/abi_z3_01_dyadic_mul_containment.smt2",
+      "bytes": 1120,
+      "sha256": "3ed22a6e860aa7264576612169d16a023bf976501e1b2bc6b0322a6e4187dbcd",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/abi_z3_02_strictly_negative_soundness.smt2",
+      "bytes": 464,
+      "sha256": "cecf5f2c117c96d81fb9945f961a31c4b39f69f71f6f2fdc5623855e8feaa6f7",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/abi_z3_03_twos_complement_shr_floor_bv64.smt2",
+      "bytes": 716,
+      "sha256": "2b8661439825ae268e7bd4021878e30f9339efc8d7b0c8dcad80175906ff24ed",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/morphism_z3_01_sos_ldlt_positivity.smt2",
+      "bytes": 1059,
+      "sha256": "81ce3f72d42b41bd9efc413ff3374d3ba16169631b3dd1d78d00650d6782c7c1",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q19_z3_01_halmos_anticommutator.smt2",
+      "bytes": 669,
+      "sha256": "918eb3ac71a602b281b8a3cd3f42e96cce96894f859a4af4f8c8649052202608",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q19_z3_02_two_projector_gap.smt2",
+      "bytes": 576,
+      "sha256": "1e6c5389005464882bbb1eab9d8662ac077820f06348eaca9cfee3c6379fbebd",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q20_z3_01_weighted_halmos_gap.smt2",
+      "bytes": 791,
+      "sha256": "ee9148c76d5d8e2a431962f4099bee7ecc7ec34e89b7018d8b4efc0a3a13dfa0",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q21_z3_01_singlet_cut_lemma.smt2",
+      "bytes": 929,
+      "sha256": "7870d3184f4f26ba46aa291f81a2ea8323ec64351cc92e47cf681dd488d29e39",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q21_z3_02_sun_simplex_bonferroni.smt2",
+      "bytes": 723,
+      "sha256": "21427fe3e4bd8c386ef1b4b7008e51a0d4ed217cb60089eab66b4ac58a110976",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/q22_z3_01_kagome_3ystar_clique_gap.smt2",
+      "bytes": 703,
+      "sha256": "31ab763c24ca35a8a71a3bb63caf1c5982c59a7061f824890cc180f53b63a07c",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym23_z3_01_alln_bakry_emery_lsi.smt2",
+      "bytes": 539,
+      "sha256": "00270763f35568960f4e9b7307d0c5c530677fc5fd3258899fad4fd22acd3707",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym23_z3_02_helffer_sjostrand_mass_gap.smt2",
+      "bytes": 614,
+      "sha256": "2f40d0852b4684b2f93123e2ebcbda001301b187b508544b8a6518a3f7ea7c01",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym25_z3_01_freudenthal_tits_branching.smt2",
+      "bytes": 938,
+      "sha256": "83377aaeb7f95c4729b733cbbb3591efd170d7fa515fae7daf7f3ba8213eb7d6",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym25_z3_02_bianchi_cube_halo_cmi.smt2",
+      "bytes": 638,
+      "sha256": "d415c8525509b7c62f45c78db3d8fe95186c59dfca9b16dd276318dae34b4081",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym26_z3_01_mercator_lidskii_schatten3.smt2",
+      "bytes": 526,
+      "sha256": "21c38841722ca50441707276781d5bf905d16f953137a69025644fa18f92ebb1",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym26_z3_02_wall_breaker_gap_bounds.smt2",
+      "bytes": 597,
+      "sha256": "faa7c41a4b1d55de2daa6fa327ab59bf06c4c59467dd14f834f9ffe801457df1",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym27_z3_01_frechet_lipschitz_contraction.smt2",
+      "bytes": 542,
+      "sha256": "387373f87f75866103e08144ba4b721914065ecdb874e2dce4eadc69eebd7800",
+      "z3_status": "unsat"
+    },
+    {
+      "path": "smt2/ym27_z3_02_two_loop_af_integral_summability.smt2",
+      "bytes": 643,
+      "sha256": "680e9992c15f0dd6e60679640e0bd193674a9b531fad34d4fd7af74fb7d8b3fb",
+      "z3_status": "unsat"
+    }
+  ]
+}

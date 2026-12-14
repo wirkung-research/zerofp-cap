@@ -1,0 +1,618 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{microtype}
+\usepackage[textwidth=6.02in,textheight=8.50in,centering]{geometry}
+\usepackage{booktabs,array,xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\definecolor{inkblue}{HTML}{174F83}
+\usepackage[colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue]{hyperref}
+\hypersetup{pdftitle={ZeroFP-CAP: Zero-Float Dyadic Ball Arithmetic, 15-Prime SWAR Modular Rational Reconstruction, and Certified SMT-LIB2 Proof Corpora},pdfauthor={David Tom Foss},pdfdisplaydoctitle=true}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\Ball}{\mathcal B}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\Kap}{\kappa_{\mathrm{Lip}}}
+\newcommand{\CapFigure}[1]{\centering\includegraphics[width=.98\linewidth]{#1}}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.10}
+\setlength{\emergencystretch}{.8em}
+\raggedbottom
+
+\title[ZeroFP-CAP]{ZeroFP-CAP\\Zero-Float Dyadic Ball Arithmetic, 15-Prime SWAR Modular Rational Reconstruction, and Certified SMT-LIB2 Proof Corpora}
+\author{David Tom Foss}
+\address{Wirkung Inc., \texttt{wirku.ng}}
+\email{david@wirku.ng}
+\date{December 14, 2026}
+
+\begin{document}
+\begin{abstract}
+A fixed-point product, a modular quotient and a numerical eigenvalue can each lose the information that decides a strict inequality. ZeroFP-CAP retains that information as an outward radius, a bounded rational lift or a factorization over the rationals. We prove a containment rule for a signed 512-bit midpoint with 384 fractional bits and a reconstruction theorem for fifteen packed prime fields. We give explicit hypotheses under which three C++17 transformations preserve a scalar, a positivity statement or a contraction test. The executable examples include an interior Krawczyk inclusion for $x^2-2$, two finite-size gap evaluations, and axial and smeared contraction bounds for thirteen compact simple groups. An independent rational replay checks 32 certificate items in 15 JSON files, and Z3 4.15.4 returns \texttt{unsat} on all 18 archived formulas. The gauge results concern the lattice and finite volume. The continuum Yang--Mills existence and mass-gap problem remains open.
+\end{abstract}
+\maketitle
+
+\section{Three obstructions to a numerical certificate}\label{s:obstruction}
+
+Suppose an iterative proof ends with the test $p(r)<0$. A stored negative number can decide this test if every possible evaluation represented by that number is negative. The same issue arises in testing a matrix lower bound $H^2\succeq\gamma H$. A computed eigenvalue supplies a candidate $\gamma$. The certificate has to exclude a vector on which the shifted form is negative. In both problems it matters what information survives the computation.
+
+ZeroFP-CAP uses three executable species. S1 computes real enclosures with integer limbs. S2 evaluates residue-ring identities and checks finite quadratic forms over $\QQ$. S3 checks group-indexed bounds and gives scalar and matrix obligations a standalone representation. The word \emph{observation} will refer to a particular test on a witness, such as containment of a specified rational or positivity on every nonzero vector. Section~\ref{s:morph} defines equivalence with respect to such observations. Figure~\ref{f:obstruction} identifies the information each numerical representation puts at risk.
+
+\begin{figure}[htbp]
+\CapFigure{fig1_obstruction}
+\caption{Three losses of information. The right column names a witness from which the corresponding decision can be recovered. The rational lift has a height restriction.}\label{f:obstruction}
+\end{figure}
+
+\begin{proposition}[Three losses of distinguishability]\label{p:obstruct}
+Point evaluation in round-to-nearest binary64 can change a sum under reassociation. A fixed residue can encode distinct rational values. Entrywise rounding of a symmetric matrix can identify a positive definite form with an indefinite form.
+\end{proposition}
+\begin{proof}
+At $a=2^{53}$ the next larger binary64 number is $a+2$. Rounding ties to even gives $\operatorname{fl}(a+1)=a$. Thus $(a+1)-a$ evaluates to zero, whereas $a+(1-a)$ evaluates to one, since $1-a$ is representable. Alignment of significands has discarded the unit before cancellation. At the opposite end of the range, let $F$ be the largest finite positive binary64 number. Evaluating $(2F)/2$ in this mode produces infinity, although the exact result is $F$. A consumer carrying a point value has no finite enclosure of the discarded intermediate result. IEEE overflow flags and directed rounding are separate mechanisms that a program can use explicitly.
+
+For a word computation modulo $m$, the integers $a$ and $a+m$ coincide. For a reduced fraction $a/b$, a common prime of $b$ and $m$ even prevents division modulo that prime. This applies to arithmetic modulo $2^{32}$ or $2^{64}$, as well as to a single prime field. A bound on candidate lifts and a test for admissible denominators can restore distinguishability.
+
+Finally let $\epsilon=2^{-55}$ and consider the matrices
+\[
+ H_\pm=\begin{pmatrix}1&1\\1&1\pm\epsilon\end{pmatrix}.
+\]
+Their determinants are $\pm\epsilon$. The positive leading minor gives positive definiteness for $H_+$, and $H_-$ has eigenvalues of opposite signs. Both round entrywise to the same rank-one matrix. Any eigensolver receiving those rounded entries sees identical input in the two cases.
+\end{proof}
+
+The three remedies have different domains. A wide product with a radius can bound every real value in an interval. A CRT word still represents a residue modulo a finite integer. The extra prime fields organize independent component checks, while the lift bound gives an exact value. A positive-form certificate can certify a real inequality from rational entries without selecting a numerical tolerance. The systems interface exposes all three domains in its types and report structures \cite{abi,header}.
+
+\section{S1. Signed dyadic enclosures}\label{s:balls}
+
+\begin{definition}[Value of a ball]\label{d:ball}
+Fix $L$ limbs, $w=64L$ and a fractional precision $F$; write $S=2^F$. For signed magnitude $m$, unsigned radius $r$ and a clear overflow bit, set
+\begin{equation}
+ \Ball_F(m,r)=\big[(m-r)/S,(m+r)/S\big].\label{eq:ball}
+\end{equation}
+The radius is measured in units of $S^{-1}$, called ulps at this fixed scale. A set overflow bit gives a failed computation. A strict sign decision requires a valid ball.
+\end{definition}
+
+The C++ types \code{UIntL<L>} and \code{IntL<L>} store little-endian arrays of 64-bit limbs and a sign on the magnitude for signed values. The constructor gives zero a positive sign convention. In \code{DyadicBall<8,384>} both magnitudes have 512 available bits, with $S=2^{384}$. On the C interface \code{ZfcDyadicBall384} has 64 midpoint bytes, one sign byte, one overflow byte, six padding bytes and 64 radius bytes. Their sum is 136 bytes. The test driver enforces \code{sizeof(ZfcDyadicBall384) == 136} at compile time. The wire encoding names the scale explicitly, so a reader can also decode records at a different precision \cite{abi,header,driver}.
+
+\subsection{Quotient, discarded bits and radius}
+For $d>0$, divide $S|a|=qd+u$, $0\le u<d$. The rational constructor uses the midpoint $\operatorname{sgn}(a)q$ and radius $\mathbf1_{u\ne0}$. Its Euclidean division works from the most significant limb down with a 128-bit partial dividend. Cross multiplication checks membership without rounding:
+\begin{equation}
+          (m-r)d\ \le\ Sa\ \le\ (m+r)d .\label{eq:cross}
+\end{equation}
+The check forms both signed endpoints, rejects endpoint overflow, widens, and then compares products. These steps matter when a large midpoint and radius fit separately but an endpoint exceeds the chosen width \cite{header}.
+
+For two input balls, \code{add} and \code{sub} return $m_a\pm m_b$ and $r_a+r_b$, subject to their carry flags. Multiplication has two distinct sources of error. The input radii bound the errors in the factors. Rescaling the exact midpoint product creates an additional error even when both inputs are points.
+
+\begin{theorem}[Outward multiplication]\label{t:mul}
+Let $0<F<64L$, $P=m_a m_b$, and form the unsigned integer
+\begin{equation}
+ E=|m_a|r_b+|m_b|r_a+r_a r_b.\label{eq:E}
+\end{equation}
+Write $P=S q+\rho$ with $q=\lfloor P/S\rfloor$ and $0\le\rho<S$. If wide addition and final narrowing succeed, \code{mul} returns
+\begin{equation}
+       m'=q,\qquad r'=\left\lceil (E+\rho)/S\right\rceil .\label{eq:rad}
+\end{equation}
+Every product of points from the input balls belongs to $\Ball_F(m',r')$. An overflow in either input or a checked intermediate propagates to the result.
+\end{theorem}
+\begin{proof}
+Write the two points as $(m_a+u)/S$ and $(m_b+v)/S$, with $|u|\le r_a$ and $|v|\le r_b$. The numerator of their product differs from $Sq$ by
+$\rho+m_a v+m_b u+uv$. Its absolute value is at most $\rho+E$. Dividing by $S^2$ gives the asserted radius $r'/S$ about $q/S$.
+
+The implementation computes each product in $2L$ limbs. For negative $P$ with nonzero discarded magnitude $t=|P|\bmod S$, the signed shift returns $-(\lfloor|P|/S\rfloor+1)$ and remainder $S-t$. With $t=0$ it returns the signed exact quotient and zero. The unsigned ceiling shift increments its quotient when discarded bits are nonzero. Carries in the additions forming $E+\rho$, loss of high limbs at the final resize, and input overflow are combined in the result bit \cite{header}.
+\end{proof}
+
+For the first panel of Figure~\ref{f:dyadic}, take $S=4$, $(m_a,r_a)=(-3,1)$ and $(m_b,r_b)=(5,0)$. Then $P=-15$, $q=-4$, $\rho=1$, $E=5$ and $r'=2$. In raw product units the returned range is $[-24,-8]$, covering $[-20,-10]$. At Q384 the driver instead multiplies centers $3$ and $-7$ with radii one and two ulps. Formula~\eqref{eq:rad} gives $14$ ulps, including the contribution from the product of the radii. The test checks a clear overflow bit, strict negativity and a radius at least $14$ \cite{driver}.
+
+\begin{figure}[htbp]
+\CapFigure{fig2_dyadic_krawczyk}
+\caption{Above, flooring a negative midpoint leaves a positive remainder. Below, the exact scalar Krawczyk displacement fits inside a band of radius $1/7000$ on an input interval of radius $1/100$.}\label{f:dyadic}
+\end{figure}
+
+\subsection{What a sign bit certifies}
+For a valid ball, \code{strictly_negative()} tests $m<0$ and $r<|m|$, exactly the condition $m+r<0$. Its positive counterpart tests $m-r>0$. Touching zero defeats both strict predicates. The helper named \code{non_negative()} has a different meaning. Its return value on a valid ball is equivalent to $m+r\ge0$. This admits a ball straddling zero. For a uniform domain restriction such as $q\in[0,1/2]$, the endpoint conditions are $m-r\ge0$ and $m+r\le S/2$. For a coefficient used as an upper norm bound, the sign of the \emph{upper} endpoint is the relevant sign. This distinction enters the radii test and the analytic remainder below \cite{header,dyadic,gauge}.
+
+\section{From interval arithmetic to a contracting map}\label{s:kraw}
+
+Let $T$ be a continuously differentiable map on a neighborhood of a closed ball of radius $r$ about $c$ in a Banach space. Suppose $Y_0$ bounds $\norm{T(c)-c}$, and the nonnegative coefficients $Z_0,Z_1,Z_{\rm tail},Z_2$ satisfy
+\[
+  \norm{DT(c+h)}\le s+Z_2\norm{h},\qquad
+  s=Z_0+Z_1+Z_{\rm tail},\qquad \norm{h}\le r .
+\]
+These analytic estimates are inputs to the arithmetic verifier. The split in $s$ permits a tail estimate to be supplied independently of the finite part.
+
+\begin{theorem}[Radii-polynomial certificate]\label{t:radii}
+For $r>0$ define
+\begin{equation}
+     p(r)=Y_0+(s-1)r+\tfrac12 Z_2 r^2,\qquad
+     \kappa(r)=s+Z_2r.\label{eq:radii}
+\end{equation}
+If $s<1$, $p(r)<0$ and $\kappa(r)<1$, the ball contains a unique fixed point of $T$, and iteration started in the ball converges to it.
+\end{theorem}
+\begin{proof}
+Integrate the derivative on the segment from $c$ to $c+h$. For $\norm{h}\le r$ the distance of $T(c+h)$ from $c$ is bounded by $Y_0+sr+Z_2r^2/2=r+p(r)<r$. Integrating along the segment between any two points in the ball gives Lipschitz constant $\kappa(r)$. Consecutive iterates have distances bounded by a geometric progression. Completeness gives a limit in the ball, continuity fixes that limit, and the strict Lipschitz inequality makes any two fixed points coincide.
+\end{proof}
+
+\code{verify_krawczyk_radii_poly} evaluates \eqref{eq:radii} in balls, including the factor $1/2$ on the quadratic term. It records $1-s>0$, $p(r)<0$ and $1-\kappa(r)>0$ with strict endpoint tests. The external checker evaluates the upper endpoints of the coefficients using \code{fractions.Fraction} and the exact positive radius string. For fixed $r>0$, both expressions are monotone in each nonnegative bound that enters them. For the Q384 record the vector $(Y_0,Z_0,Z_1,Z_{\rm tail},Z_2,r)$ is
+\[
+ (1/1024,\ 1/8,\ 1/8,\ 1/16,\ 2,\ 1/64).
+\]
+It gives $s=5/16$, $p(r)=-39/4096$ and $\kappa(r)=11/32$. All input balls in this instance have radius zero \cite{dyadic,replay,certdata}.
+
+\subsection{A scalar Krawczyk image}
+Set $f(x)=x^2-2$, $c=99/70$, $R=1/100$, $B=[c-R,c+R]$ and $Y=35/99$. The preconditioner satisfies $2cY=1$, and $f(c)=1/4900$. For $T(x)=x-Yf(x)$ an enclosure of $T(B)$ is
+\begin{equation}
+ K=c-Y f(c)+(1-Y f'(B))[-R,R].\label{eq:kraw}
+\end{equation}
+Here $f'(B)=2B$ and $\sup_B|1-Yf'|=2YR=7/990$. Consequently
+\[
+   \sup_{z\in K}|z-c|\le \frac{Y}{4900}+2Y R^2
+       =\frac1{7000}<\frac1{100}.
+\]
+The derivative bound proves contraction and the enclosure proves invariance. Since $Y\ne0$, its fixed point is the positive root of $f$. The strict interior margin is $69/7000$ before dyadic rounding.
+
+The routine \code{verify_krawczyk_1d_contraction} constructs \eqref{eq:kraw}, uses the upper bound of the supplied radius for $[-R,R]$, and compares an upper bound on $|K-c|$ with the lower endpoint of the radius. The driver builds $f'(B)$ from the outward input balls. In particular the proof of the residual uses $f(c)$ at the exact rational center, while the machine carries that center by enclosure \cite{dyadic,driver}.
+
+\subsection{Three exported radii certificates}
+The schema \code{krawczyk_cap_cert_v1} accepts named rational bounds and dyadic coefficient objects. The three filenames appear in Table~\ref{tab:files}. The Q384 example tests the ABI arithmetic. The Hurwitz $2T$, $L=2$ record gives a 192-dimensional eigenpair claim with center $25915482952/2^{40}$ and radius $2^{-30}$. Its $Y_0$ and $Z_0$ are $297/2^{40}$ and $1177/2^{40}$, and its $Z_1$ and tail are zero. Substitution gives
+\[
+  p(2^{-30})=\frac{-26192457928936073109}{2^{95}},\qquad
+  \kappa(2^{-30})=\frac{477484103948395}{2^{64}} .
+\]
+The nonhierarchical $\SU(2)$ record names a six-dimensional fixed point, with $Y_0=Z_0=Z_{\rm tail}=0$, $Z_1=1/10$, $Z_2=1/2$ and $r=1/5$. Its values are $p=-17/100$ and $\kappa=1/5$. In each export the replay verifies the scalar premises of Theorem~\ref{t:radii}. Identification of a supplied bound with the derivative or residual of the named operator is an analytic input \cite{certdata,replay}.
+
+The byte scanner \code{validate_json_no_ieee754} distinguishes quoted strings with escapes from bare tokens. The test supplies \code{0.001}, \code{1e-6} and \code{NaN} in numeric position, and each probe returns \code{ZFC_ERR_FLOAT_REJECTED}. Quoted hexadecimal integers pass. A JSON parser subsequently supplies structural validation in the external path, where a recursive check rejects floating scalars anywhere in the parsed tree. This accounts for the two observations on wire data, lexical rejection in three probes and a float count of zero in the archived certificates \cite{dyadic,driver,replay}.
+
+\section{S2. Fifteen fields in one residue word}\label{s:crt}
+
+Let $\mathcal P$ be the ordered set of primes used by OP31:
+\[
+      2,\ 3,\ 5,\ 7,\ 11,\ 13,\ 17,\ 19,\ 23,\ 29,\ 31,\ 37,\ 41,\ 43,\ 47 .
+\]
+The ABI fixes \code{ZFC_CRT15_MOD} and \code{ZFC_CRT15_BOUND}, respectively, at
+\begin{equation}
+ M=\prod_{p\in\mathcal P}p=614889782588491410,\qquad
+ B=554477133 .\label{eq:crt}
+\end{equation}
+A canonical word lies in $[0,M)$. For $M_p=M/p$ define the idempotent $e_p=M_p(M_p^{-1}\bmod p)\bmod M$. Thus $e_p$ reads as $1$ in field $p$ and $0$ in every other field. For example $e_2=M/2$. The fifteen stored constants implement the maps
+\begin{equation}
+  (a_p)_p\longmapsto\sum_p e_pa_p\pmod M,\qquad
+  x\longmapsto (x\bmod p)_p .\label{eq:crtmap}
+\end{equation}
+Here \code{SWAR_CRT15} describes simultaneous field arithmetic in a residue word. A lane is a projection modulo a prime. Its value has no fixed bit offset \cite{abi,crt}.
+
+\begin{lemma}[Packed operations]\label{l:pack}
+On canonical inputs the maps in \eqref{eq:crtmap} are inverse ring isomorphisms. The operations \code{crt15_add}, \code{crt15_sub} and \code{crt15_mul} implement componentwise addition, subtraction and multiplication.
+\end{lemma}
+\begin{proof}
+Reduction modulo $p$ of the packed sum gives $a_p$. Two integers with equal residues at all fifteen primes differ by a multiple of their product. Each reduction preserves sums and products. In the word implementation $2M<2^{64}$, so adding two representatives and subtracting $M$ once suffices. Subtraction chooses a nonnegative representative, and a product below $M^2$ fits in an unsigned 128-bit intermediate before reduction. In \code{crt15_pack}, each term is first reduced modulo $M$. A lane outside $[0,p)$ returns the sentinel $M$. \code{crt15_unpack} computes the fifteen remainders \cite{crt}.
+\end{proof}
+
+\subsection{The Wang lift and its exact domain}
+Define the reconstruction box
+\[
+ \mathcal D_B=\{a/b:\ |a|\le B,\ 1\le b\le B,\
+      \gcd(a,b)=1,\ \gcd(b,M)=1\}.
+\]
+Fractions use a positive denominator. In this box $a/b$ maps to $x\in[0,M)$ by $bx\equiv a\pmod M$. Outside the box the residue remains a valid field computation, but identification with an intended rational calls for further information. In particular many denominators in the gauge tables share a factor with $M$. Their direct rational path is described in Section~\ref{s:morph}.
+
+\begin{theorem}[Reconstruction and rejection]\label{t:wang}
+Each word has at most one preimage in $\mathcal D_B$. On the image of $\mathcal D_B$, \code{crt15_wang_rational} returns that fraction. Every successful return on a canonical word belongs to $\mathcal D_B$ and encodes back to that word.
+\end{theorem}
+\begin{proof}
+Here $M-2B^2=548692032>0$ and $2(B+1)^2>M$. If $a/b$ and $c/d$ give the same word then $M\mid ad-bc$ and $|ad-bc|\le2B^2<M$. The two reduced fractions agree.
+
+For existence, consider the lattice $\Lambda_x=\{(u,v)\in\ZZ^2:u\equiv xv\pmod M\}$. A basis is $(M,0),(x,1)$. The Euclidean update replaces consecutive vectors $U,V$ by $V,U-\lfloor U_1/V_1\rfloor V$. It preserves the lattice and the absolute determinant $M$. Stop at consecutive vectors $(R,t),(r,t')$ with $R>B\ge r\ge0$. This includes the case $x\le B$ at initialization. The coefficients $t,t'$ have opposite signs when both are nonzero, and $t'\ne0$.
+
+For any $(a,b)\in\Lambda_x$ with $|a|\le B$ and $b>0$, write $(a,b)=h(R,t)+k(r,t')$. The case $k=0$ would force $|a|\ge R$ or $b=0$. If $h,k$ are nonzero with the same sign, again $|a|\ge R$. In the remaining cases the second coordinates add in magnitude or $h=0$. Thus $|t'|\le b$. Given a fraction in $\mathcal D_B$, both $(a,b)$ and $(r,t')$ now have coordinates bounded by $B$. Their determinant is a multiple of $M$ of absolute value at most $2B^2$. They are collinear. Primitivity of $(a,b)$ and $0<|t'|\le b$ give $(r,t')=\pm(a,b)$.
+
+The routine normalizes the sign of the denominator, tests its bound and checks the gcd. Conversely, for an accepted reduced result the lattice congruence implies that any prime dividing both $b$ and $M$ divides $a$, contradicting primitivity. This supplies the unit-denominator condition and proves the return statement \cite{crt}.
+\end{proof}
+
+The endpoint $M$ is an invalid word. The valid word $M/2$ gives a different failure: the Euclidean update reaches $(0,-2)$ and the gcd test rejects it. A zero word instead returns $0/1$. These cases distinguish a malformed representative, a representative outside the rational image, and a valid rational zero.
+
+\subsection{A tensor identity with two execution paths}
+The factor array in \code{crt15_strassen_tensor} has three axes of seven rows and four coefficients, a total of 84 entries. Write the three arrays as $u,v,w$. In the driver, coefficients in $u$ are divided by 53, those in $v$ multiplied by 53, and $w$ is unchanged. The prime 53 is a unit in every field in $\mathcal P$, so each product in the contraction has the same value as before the rescaling. The implementation and the serial comparison evaluate
+\begin{equation}
+ T_{ijk}=\sum_{t=0}^{6}u_{ti}v_{tj}w_{tk},\qquad 0\le i,j,k<4 .
+ \label{eq:tensor}
+\end{equation}
+For $i=2a+b$, $j=2c+d$, this is the $2\times2$ matrix-multiplication tensor: its target entry is $1$ when $b=c$ and $k=2a+d$, and $0$ otherwise. One path performs the contraction on canonical words. The other unpacks all factors, performs the seven-term sum in each field, and repacks. The test compares \emph{each} path with the integer target. Comparing the paths with each other would leave a common indexing error invisible \cite{crt,driver}.
+
+An independent loop in the same self-test generates 32768 pairs of residue vectors, tests the pack/unpack identity, and compares three operations in fifteen fields. The count is $32768\cdot3\cdot15=1474560$ lane comparisons. The 84 reduced factor checks, the 64 tensor coordinates, and the domain rejection tests feed the same difference counter. Its final value is zero. These finite counts give coverage of the concrete representation. Lemma~\ref{l:pack} and Theorem~\ref{t:wang} give the corresponding statements for arbitrary admissible inputs.
+
+\begin{figure}[htbp]
+\CapFigure{fig3_crt15_sos}
+\caption{Two exact S2 witnesses. Projection commutes with the seven-term tensor contraction on the left. On the right, the unit triangular factor of the exported $3\times3$ form makes positive pivots a strict positivity certificate.}\label{f:crt}
+\end{figure}
+
+\section{Finite quadratic forms and local-to-global bounds}\label{s:sos}
+
+\begin{definition}[Rational SOS witness]\label{d:sos}
+A \code{RationalSosCertV1} witness supplies a rational symmetric $n\times n$ matrix $A$, an $n\times r$ factor $L$ and a vector $D$ of $r$ rational weights. The matrix is named \code{M} on the wire. The defining tests are
+\begin{equation}
+       A=L\diag(D)L\tr,\qquad D_k\ge0 .\label{eq:ldlt}
+\end{equation}
+For a strict witness we use $r=n$, $D_k>0$ and an invertible $L$. A unit lower triangular $L$ exhibits the last condition by inspection.
+\end{definition}
+
+\begin{proposition}[A certificate for all real vectors]\label{p:sos}
+Under \eqref{eq:ldlt}, $A$ is positive semidefinite. For positive weights, its kernel is $\ker L\tr$. In particular the strict witnesses of Definition~\ref{d:sos} are positive definite.
+\end{proposition}
+\begin{proof}
+For $y=L\tr x$, exact equality of coefficients gives
+\[
+                 x\tr Ax=\sum_{k=1}^r D_k y_k^2 .
+\]
+Each term is nonnegative. With positive weights, a zero sum forces every $y_k$ to vanish. Conversely $L\tr x=0$ implies $Ax=0$. An invertible $L$ excludes every nonzero vector from this kernel.
+\end{proof}
+
+\code{verify_rational_sos_blocks} checks the dimensions, symmetry, pivot signs and the upper triangle of the product. Symmetry then gives all $n^2$ equalities. Its \code{Rational128} type stores a normalized numerator and denominator in signed \code{__int128}. Multiplication cancels cross gcds before forming products, and addition divides out the gcd of denominators before forming a common denominator. Exactness here applies when the signed intermediates fit. For the exported data the independent checker parses every entry with arbitrary-precision \code{fractions.Fraction} and repeats the matrix products \cite{header,crt,replay}.
+
+In strict mode both checkers test $r=n$ and positive weights. Those two conditions alone still allow a singular square $L$. For example, $L=\diag(1,0)$ and $D=(1,1)$ satisfy the shape and weight tests. In the supplied files the strict factors have a stronger observable property: direct inspection of all 103 strict blocks, including the eight nested blocks, gives a unit lower triangular $L$ in each. This discharges the rank hypothesis for these witnesses. For a new strict block one can check this triangular condition, check rank over $\QQ$, or decide the negated strict inequality as in Section~\ref{s:morph} \cite{certdata,replay,crt}.
+
+\subsection{Which finite blocks enter the spectral calculation?}
+For a positive semidefinite Hamiltonian $H$ self-adjoint in a positive metric $W$, a certificate for $WH^2-\gamma WH\succeq0$ gives a gap above its kernel. Evaluation on an eigenvector of positive eigenvalue $\lambda$ yields $\lambda(\lambda-\gamma)\norm{x}_W^2\ge0$, hence $\lambda\ge\gamma$. The identification of the stored block with the stated shifted Hamiltonian, the metric, and the sector decomposition specify the physical premises. The exact matrix replay tests the displayed inequality on the supplied block.
+
+The Q19 triangle and square certificates use $\gamma=4/5$ and $3/10$, respectively. The two arm records carry $2/5$ and $9/20$. The separate star $(3.12.12)$ record has overlap threshold $1/8$ and square factors of orders $7,21,35$. In Q20 the spin-3 cluster carries $7/20$, and the two three-site $\SU(3)$ records carry $1/2$. Q21 revisits the triangle and square base sectors. The Q22 records contain a spin-2 kagome triangle at $11/14$ and a 27-dimensional spin-1 singlet frustration form shifted by $2/3$. A multiple of a threshold alone cannot establish that an eigenvalue attains it. The SOS observation is the one-sided bound \cite{certdata}.
+
+\begin{table}[htbp]
+\caption{Size of the exported Q19--Q22 witnesses. A column count sums the lengths of the pivot vectors, including possible zero weights in semidefinite mode. An item can contain several sector blocks.}\label{tab:q}
+\centering\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Source & Items & Blocks & $\sum n$ & $\sum r$ & Mode\\
+\midrule
+Q19 local gaps &4&21&227&194& semidefinite\\
+Q19 star overlap &1&3&63&63& strict\\
+Q20 spin and color sectors &4&36&346&346& strict\\
+Q21 simplex base gaps &2&12&182&172& semidefinite\\
+Q22 kagome and singlet &2&8&99&86& semidefinite\\
+\midrule
+Total &13&80&917&861&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The compiled driver uses a smaller set for its entrywise check. Its first block is the scalar $33/5$. The second has diagonal $87/10$, all off-diagonals $111/20$, and pivots $87/10,1197/232,2079/475$. Its first subdiagonal entry is $37/58$, giving $(87/10)(37/58)=111/20$. The third is the scalar $2/3$. These give the receipt \code{SOS blocks=3 dim=5}. The 80 sector blocks in Table~\ref{tab:q} belong to the external file replay \cite{driver,certdata,replay}.
+
+\subsection{The finite-size implication}
+Let $H\succeq0$ describe a lattice system and $H_C$ its positive cluster terms. Suppose the cluster inequalities and their geometric multiplicities give, as quadratic forms,
+\begin{equation}
+   c_{\rm lin}\gamma H\ \preceq\ \sum_C H_C^2\
+   \preceq\ c_{\rm adj}H^2+(c_{\rm diag}-c_{\rm adj})H,
+   \qquad c_{\rm adj}>0.\label{eq:cluster}
+\end{equation}
+These are the local-to-global hypotheses. Evaluating a cluster factorization establishes a local inequality. Counting how often given terms coincide or overlap supplies the comparison for the chosen lattice.
+
+\begin{corollary}[Knabe bounds under the cluster comparison]\label{c:knabe}
+Under \eqref{eq:cluster}, the positive spectrum of $H$ is bounded below by
+\begin{equation}
+ \delta=\frac{c_{\rm lin}\gamma-(c_{\rm diag}-c_{\rm adj})}{c_{\rm adj}}
+ \quad\text{when the numerator is positive}.\label{eq:honey}
+\end{equation}
+For the open-chain comparison $n\gamma H\preceq(n-1)H^2+H$ the bound is $\delta=n(\gamma-1/n)/(n-1)$ for $n\ge2$. A bound uniform in volume supplies the same lower edge in the finite-size criterion.
+\end{corollary}
+\begin{proof}
+Subtract the linear overlap term in \eqref{eq:cluster} and divide by $c_{\rm adj}$. The resulting inequality is $H^2\succeq\delta H$. On positive spectral values this gives $\lambda\ge\delta$. Substitution of $n-1$ and $1$ for the quadratic and linear coefficients gives the chain assertion.
+\end{proof}
+
+\code{evaluate_knabe_1d_open} returns $\tfrac32(\tfrac12-\tfrac13)=1/4$ at $n=3$. For the honeycomb comparison, \code{evaluate_knabe_2d_honeycomb} returns $(10\cdot3/10-(6-4))/4=1/4$. The common output is an exact fraction. The two input values of $\gamma$ and the two overlap comparisons carry different hypotheses \cite{crt,driver}.
+
+\section{S3. Lattice gauge bounds and finite-volume contraction}\label{s:gauge}
+
+The \code{LatticeGaugeCert} data connect finite positive-form witnesses to three families of scalar bounds. In YM23 the plaquette Hessian blocks have orders 12 and 32 for $\SU(2)$ and $\SU(3)$. Two 16-dimensional block-Laplacian witnesses represent distinct momenta. YM25 includes Cartan forms and three $16\times16$ Neumann and axial-tree blocks. YM26 adds four $16\times16$ factors and two $41\times41$ factors for axial and smeared comparisons. Its eight decimation records pair an initial failure with a nested final rational factorization. Replay checks the initial status, the presence of the obstruction and transformation fields, and the final factorization. This gives a precise interpretation to a successful decimation record \cite{certdata,replay}.
+
+YM27 collects the 4-Color 2-Core infrared bounds, the center-vortex bounds and the finite-volume ultraviolet Cauchy bounds. Its thirteen rows enumerate the compact simple groups in this certificate, including classical groups at the displayed ranks and all five exceptional types. Each infrared row gives the Lie algebra dimension, the dual Coxeter number $h^\vee$, two shell dimensions $d_1,d_2$, a positive coupling $\beta_{\rm ir}$, an upper bound $U$ on $G_{2,L=6}$, and a lower bound $m$ on the $0^{++}$ mass. The center field selects the rows for the geodesic coefficient. Tables~\ref{tab:ir} and~\ref{tab:uv} give the C++ and JSON entries in the same row order \cite{abi,gauge,certdata}.
+
+\begin{table}[htbp]
+\caption{The thirteen infrared records. The $U,m$ columns give integer numerators over $10^6$. The last column gives $c_{\rm geo}/\pi^2$ for the ten center-selected rows. A dash denotes an inactive entry, stored as $0/1$.}\label{tab:ir}
+\centering\small
+\begin{tabular}{@{}lrrrrrrc@{}}
+\toprule
+$G$ & $\dim G$ & $h^\vee$ & $d_1+d_2$ & $\beta_{\rm ir}$ & $10^6 U$ & $10^6 m$ & $c_{\rm geo}/\pi^2$\\
+\midrule
+$\SU(2)$ & 3 & 2 & $2+3$ & $534/1000$ & 9500 & 2516 & $1/2$\\
+$\SU(3)$ & 8 & 3 & $3+8$ & $1219/1000$ & 9543 & 248 & $4/9$\\
+$\Sp(2)$ & 10 & 3 & $4+5$ & $1153/1000$ & 9536 & 614 & $1/2$\\
+$G_2$ & 14 & 4 & $7+14$ & $2224/1000$ & 9535 & 700 & ---\\
+$\SU(4)$ & 15 & 4 & $4+6$ & $2146/1000$ & 9546 & 139 & $3/8$\\
+$\Sp(3)$ & 21 & 4 & $6+14$ & $2022/1000$ & 9520 & 1469 & $1/2$\\
+$\SU(5)$ & 24 & 5 & $5+10$ & $3364/1000$ & 9547 & 59 & $8/25$\\
+$\Spin(7)$ & 21 & 5 & $8+7$ & $3479/1000$ & 9545 & 214 & $1/2$\\
+$\Spin(8)$ & 28 & 6 & $8+28$ & $5255/1000$ & 9548 & 11 & $1/2$\\
+$F_4$ & 52 & 9 & $26+52$ & $12431/1000$ & 9546 & 109 & ---\\
+$E_6$ & 78 & 12 & $27+78$ & $2275/100$ & 9505 & 2268 & $4/9$\\
+$E_7$ & 133 & 18 & $56+133$ & $5284/100$ & 9536 & 629 & $1/2$\\
+$E_8$ & 248 & 30 & $248+3875$ & $15903/100$ & 9543 & 223 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Infrared and center comparisons]\label{p:ir}
+Every row of Table~\ref{tab:ir} satisfies $\beta_{\rm ir}>0$, $U<1/100$ and $m>0$. For every center-selected row $0<c_{\rm geo}/\pi^2\le1/2$.
+\end{proposition}
+\begin{proof}
+The smallest coupling is $534/1000$, the largest numerator of $U$ is $9548<10000$, and the smallest numerator of $m$ is $11$. The nonzero center coefficients comprise six entries equal to $1/2$, two equal to $4/9$, one equal to $3/8$ and one equal to $8/25$. Cross multiplication gives the asserted bounds. Equality at $1/2$ occurs at an exactly representable dyadic point.
+\end{proof}
+
+The C++ audit constructs Q384 balls from the rational entries and tests strict margins for the infrared comparisons. For the center rows it tests a positive coefficient and an upper comparison with $1/2$, allowing equality. The independent replay compares the exact fractions and checks containment of each $\beta_{\rm ir}$ in its serialized ball. Together these observations verify the numbers entering the lattice bound. The selector used in the audit is the predicate \code{center_order > 1} \cite{gauge,replay}.
+
+\subsection{Two ultraviolet prescriptions}
+An axial row and a smeared row accompany each infrared row. Table~\ref{tab:uv} reports $g_{\rm uv}$ and $\varepsilon_*$ in the representation present in the records: $e_g$ and $e_\varepsilon$ are the magnitudes of their negative exponents (\code{g_uv_neg_exp} and \code{eps_star_neg_exp}). The supplied fields record the exponents without a radix field. The integer threshold comparisons in the C++ audit act directly on these entries. Each $K$ in the table denotes $10^6\Kap$, an exact integer.
+
+\begin{table}[htbp]
+\caption{Ultraviolet data for both prescriptions. Each triple lists the stored exponents for $g_{\rm uv}$ and $\varepsilon_*$ and the numerator of $\Kap=K/10^6$.}\label{tab:uv}
+\centering\small
+\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
+\toprule
+&\multicolumn{3}{c}{Axial}&\multicolumn{3}{c}{Smeared}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$G$&$e_g$&$e_\varepsilon$&$K$&$e_g$&$e_\varepsilon$&$K$\\
+\midrule
+$\SU(2)$ & 106 & 57 & 488902 & 118 & 66 & 491630\\
+$\SU(3)$ & 109 & 58 & 498032 & 121 & 68 & 455751\\
+$\Sp(2)$ & 109 & 59 & 472272 & 121 & 68 & 474444\\
+$G_2$ & 110 & 59 & 490554 & 122 & 68 & 493566\\
+$\SU(4)$ & 110 & 59 & 497396 & 122 & 69 & 457738\\
+$\Sp(3)$ & 111 & 60 & 471268 & 123 & 69 & 473494\\
+$\SU(5)$ & 111 & 60 & 484829 & 123 & 69 & 487381\\
+$\Spin(7)$ & 111 & 60 & 471268 & 123 & 69 & 473494\\
+$\Spin(8)$ & 112 & 60 & 487800 & 124 & 69 & 490770\\
+$F_4$ & 113 & 61 & 493721 & 125 & 70 & 496422\\
+$E_6$ & 115 & 62 & 465665 & 127 & 71 & 467650\\
+$E_7$ & 117 & 63 & 455658 & 129 & 72 & 457310\\
+$E_8$ & 119 & 63 & 496928 & 131 & 73 & 455781\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For axial data the integer cutoffs are $e_g\ge106$ and $e_\varepsilon\ge57$. For smeared data they are $e_g\ge118$ and $e_\varepsilon\ge66$. The closest axial constant to $1/2$ belongs to $\SU(3)$ and leaves the exact margin $1968/10^6$. The closest smeared constant belongs to $F_4$ and leaves $3578/10^6$. Every one of the 26 constants is positive. The external replay compares each exact fraction to $1/2$ and checks that its Q384 wire interval contains it. Figure~\ref{f:uv} retains the row pairing, which is lost on comparing the two maxima alone.
+
+\begin{figure}[htbp]
+\CapFigure{fig4_all13_gauge_uv}
+\caption{All 26 stored Lipschitz bounds on a common scale. For example, $\SU(3)$ lies close to the threshold for the axial prescription and near the lower end of the displayed range for the smeared prescription.}\label{f:uv}
+\end{figure}
+
+\subsection{Sixteen terms and a rigorous tail}
+A distinct test computes a nonlinear majorant from a supplied $q_A$. Let
+\begin{equation}
+ k(q)=\frac{19}{48}+\frac{27}{4}\,\frac{q(2-q)}{(1-q)^2}.
+ \label{eq:kfun}
+\end{equation}
+The constant term is the recorded linear contraction. The second term accounts for the nonlinear contribution. The per-group entries give final bounds for the two prescriptions. The single $q_A=1/160$ run exercises the arithmetic for \eqref{eq:kfun} \cite{gauge,driver,certdata}.
+
+\begin{lemma}[Enclosing the inverse]\label{l:inverse}
+For $0\le q\le1/2$,
+\begin{equation}
+ (1-q)^{-1}\ \in\ \sum_{j=0}^{15}q^j+[0,2q^{16}].
+ \label{eq:tail}
+\end{equation}
+If every value of an input ball belongs to $[0,1/2]$ and the arithmetic succeeds, the output ball of \code{verify_uv_cauchy_contraction_ball} encloses $k(q)$ for every such value.
+\end{lemma}
+\begin{proof}
+The exact remainder is $q^{16}/(1-q)$, between zero and $2q^{16}$. The loop starts from one, accumulates the fifteen successive powers and performs one more multiplication for $q^{16}$. The code doubles an outward upper bound for $|q^{16}|$ and uses it as the radius of a zero-centered remainder ball. This symmetric enclosure contains the analytic one-sided interval in \eqref{eq:tail}. Theorem~\ref{t:mul} then applies to squaring the inverse enclosure, forming $q(2-q)$, and scaling by $27/4$. Addition of the ball for $19/48$ completes the enclosure. Testing the lower endpoint of $1/2-k$ for strict positivity gives the final decision.
+\end{proof}
+
+For the Q384 enclosure of $1/160$ the whole ball lies inside $[0,1/2]$. Substitution gives $k(1/160)=64855/134832$ and leaves $2561/134832$ below $1/2$. The driver checks containment of this exact rational as well as a positive margin. A separate SMT formula covers the interval $0\le q\le3/400$. Indeed $q(2-q)/(1-q)^2=(1-q)^{-2}-1$ increases there. At $3/400$ the remaining margin is $13361/7565232>0$. This proof of the interval statement and the dyadic computation at a point have different quantifiers \cite{driver,formulas}.
+
+\subsection{Scope of the gauge conclusion}
+For a finite-volume multiscale map with successive errors $e_{j+1}\le k e_j$ and $0\le k<1/2$, the distance between steps $n$ and $n+m$ is bounded by $e_0 k^n(1-k^m)/(1-k)$ when the $e_j$ bound the step lengths. This gives a Cauchy estimate in the space on which those bounds hold. Passing to a continuum field theory would additionally require control of the limiting objects and of the estimates as the cutoff is removed. The scope object marks the lattice infrared gap, the center-vortex sandwich and the finite-volume UV Cauchy result as proved. The numeric verifier rechecks the supplied inequalities and containments and enforces \code{continuum_millennium_open = true}. The construction and mass gap of a continuum four-dimensional Yang--Mills theory remain open \cite{certdata,gauge,replay}.
+
+\section{An equivalence genus of observed witnesses}\label{s:morph}
+
+A real interval can contain many rationals, a CRT word can have many integer lifts, and a digest describes a particular byte sequence. To compare certificates across these interfaces, specify what is being tested before comparing their outputs.
+
+\begin{definition}[Observation and equivalence]\label{d:obs}
+Fix a claim, its domain hypotheses $H$, and a finite list $\mathcal O$ of mathematical predicates about its data. A witness realizes an observation vector when each entry has the truth value recorded in that vector under $H$. Two presentations with the same claim and hypotheses are $\mathcal O$-equivalent if their observations agree. A transformation is sound for an asserted predicate when acceptance of the transformed test entails that predicate under $H$. For a scalar enclosure the comparison also records the containment relation between the source value and the target interval.
+\end{definition}
+
+The genus is this family of presentations indexed by claim and observations. Within a fixed index, equality of vectors is reflexive, symmetric and transitive. The constructive content lies in identifying observations for which actual transformations exist. For scalars these include containment and strict endpoint comparisons. For a block they include universal positivity and the absence of a counterexample. For radii data they include the exact coefficient endpoints and the three inequalities in Theorem~\ref{t:radii}. For a gauge row they include rational membership in its balls, the infrared and center comparisons, and the two UV margins. A change of domain, such as a passage from finite volume to continuum, changes the index.
+
+\begin{figure}[htbp]
+\CapFigure{fig5_morphisms}
+\caption{Domains of the C++17 transformations. The horizontal comparison uses direct rational enclosure and an optional bounded CRT lift. The two vertical arrows accept different witness types and terminate in different replay procedures.}\label{f:morph}
+\end{figure}
+
+\begin{theorem}[Preservation across the three morphisms]\label{t:morph}
+On the following domains the C++17 transformations preserve the indicated observations.
+\begin{enumerate}
+\item For $a/b\in\mathcal D_B$, $\Phi_{1\leftrightarrow2}$ gives the same Q384 midpoint and radius from the fraction and from its packed word. This ball contains the fraction, and contains at most one element of $\mathcal D_B$.
+\item For a rational block satisfying Definition~\ref{d:sos}, $\Phi_{2\to3}$ preserves the truth of the quadratic-form observation as unsatisfiability of the emitted counterexample formula. This applies to well-formed emitted expressions with representable native intermediates.
+\item For accepted Q384 radii data with nonnegative upper bounds and a positive rational radius, $\Phi_{1\to3}$ preserves the endpoint data and the three scalar inequalities in its wire representation. The claim text is taken from the JSON-encodable domain of the emitter.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first part, Theorem~\ref{t:wang} recovers the normalized fraction. Division of $S|a|$ by $b$ then gives the same quotient and the same zero-remainder test as on the direct path. Equation~\eqref{eq:cross} checks exact containment. Two distinct reduced fractions with denominators at most $B$ are at least $1/B^2$ apart, since the nonzero cross difference is an integer. The diameter of a ball produced by this conversion is at most $2/2^{384}<1/B^2$. Thus the ball distinguishes the source scalar within the reconstruction box. Any strict sign test on the ball also holds for that scalar.
+
+For the second part the emitted variables range over $\RR^n$. The program includes the exact identity \eqref{eq:ldlt} evaluated at those variables. Since that identity holds for every $x$, conjoining it leaves the solution set of the negated inequality intact. In semidefinite mode the negation is $x\tr Ax<0$. In strict mode it is $x\ne0$ and $x\tr Ax\le0$. Proposition~\ref{p:sos} excludes both cases on their respective domains. Conversely, an actual violating vector would satisfy the identity and the negation. This proves equivalence of the observations in both directions.
+
+For the third part the serializer emits the scale, the signed midpoint and unsigned radius as exact integers or hexadecimal strings, and the overflow flag for each coefficient. The radius is a numerator/denominator string. Parsing therefore recovers \eqref{eq:ball} exactly. The exact upper endpoints and exact $r$ form one substitution covered by the accepted interval evaluation. Every enforced strict inequality continues to hold at that substitution. For the analytic application, increasing a coefficient to its recorded upper bound preserves the upper estimates in \eqref{eq:radii}. SHA-256 is computed after serialization and identifies the byte sequence for comparison on replay. The scalar proof uses the decoded values \cite{morph,replay}.
+\end{proof}
+
+\subsection{The scalar interface in both representations}
+The actual signatures clarify the horizontal arrow in Figure~\ref{f:morph}. The function \code{phi_1_2_rational_to_dyadic} takes an integer pair and returns a ball after an exact containment check. The function \code{phi_2_1_crt15_to_dyadic} first applies Wang reconstruction, optionally returns the recovered pair, and calls the former function. The mathematical inverse on the bounded image in Theorem~\ref{t:morph} is an identification by separation. The C++ entry points both produce balls.
+
+The driver compares 16 fractions with denominators from 53 through 127, generating their residues prime by prime. It compares both midpoint and radius, checks containment, and records \code{items=16}, \code{max_rad_ulps=1} and \code{mismatches=0}. Eight additional direct inputs use denominators $2,3,8,25,48,1000,160,1024$. The direct route thus also covers the denominators that occur in the spectral and gauge data. For example, the infrared coupling $534/1000$ in Table~\ref{tab:ir} reduces to $267/500$, whose denominator has prime divisors in $\mathcal P$. The exact fraction and its Q384 enclosure can still attest to precisely the same positive lower sign \cite{driver,morph,certdata}.
+
+\subsection{The positivity and wire images}
+The strict block passed to \code{phi_2_3_sos_block_to_smt2} is explicit:
+\begin{equation}
+ A=\begin{pmatrix}4&2&1\\2&5&2\\1&2&6\end{pmatrix},\qquad
+ L=\begin{pmatrix}1&0&0\\1/2&1&0\\1/4&3/8&1\end{pmatrix},\qquad
+ D=(4,4,83/16).
+ \label{eq:emit}
+\end{equation}
+For instance $A_{23}=4(1/2)(1/4)+4(3/8)=2$ and $A_{33}=4/16+36/64+83/16=6$. The unit diagonal makes $L$ invertible. Expanding $x\tr Ax$ gives cross coefficients $4,2,4$ in the order $12,13,23$. These coefficients and the three squares in Figure~\ref{f:crt} can be read directly in the archived formula \cite{driver,morph,formulas}.
+
+The C++ emitter produces an 831-byte standalone \code{QF_NRA} script for \eqref{eq:emit}. Z3 returns \code{unsat} on those bytes. The separately serialized archive member \code{morphism_z3_01_sos_ldlt_positivity.smt2} is 1059 bytes and also returns \code{unsat}. Its expanded polynomial and its weighted squares represent the same form. Identity of the mathematical observation permits differences in ordering, comments and real-numeral syntax.
+
+The entry point \code{phi_1_3_krawczyk_to_wire_json_sha256} applies the radii verifier before writing the JSON object. The Q384 self-test emits 1028 bytes, including the final newline. Its complete SHA-256 digest is
+\begin{center}\small
+\code{f7fc09912f80c7b025a2a7075a2fda15f3030432776dc30e88ccabdb8afa56b7}.
+\end{center}
+An independent parse of these bytes gives $p=-39/4096$ and $\kappa=11/32$. The related archived Q384 JSON record is 1236 bytes with a different claim string and formatting. The two radii observations agree. The digest check and the independent arithmetic check therefore answer different reproducibility questions \cite{morph,driver,certdata,replay,catalog}.
+
+\section{Standalone formulas and independent replay}\label{s:corpus}
+
+The archive supplies one file per counterexample query. Table~\ref{tab:smt} identifies all eighteen. Declared integer, real and bit-vector sorts carry distinct semantics. In particular a literal such as \code{0.0} in a real-arithmetic SMT expression denotes an exact real numeral. The JSON scanner rejects the analogous bare token in a certificate, whose scalar types are integers or strings. For the solver receipt the relevant observation is the response to \code{(check-sat)}. A status annotation in the file predicts a response and contributes no proof of it \cite{formulas,replay}.
+
+\begin{table}[htbp]
+\caption{The SMT-LIB2 corpus. Within each family the filename is the family, \code{_z3_}, the two-digit index, an underscore and the listed stem, followed by \code{.smt2}. Every row returned \code{unsat} with Z3 4.15.4.}\label{tab:smt}
+\centering\small
+\begin{tabular}{@{}ll@{\quad}l@{}}
+\toprule Family & Index & Stem\\
+\midrule
+\code{abi}&01&\code{dyadic_mul_containment}\\
+&02&\code{strictly_negative_soundness}\\
+&03&\code{twos_complement_shr_floor_bv64}\\
+\code{morphism}&01&\code{sos_ldlt_positivity}\\
+\addlinespace[2pt]
+\code{q19}&01&\code{halmos_anticommutator}\\
+&02&\code{two_projector_gap}\\
+\code{q20}&01&\code{weighted_halmos_gap}\\
+\code{q21}&01&\code{singlet_cut_lemma}\\
+&02&\code{sun_simplex_bonferroni}\\
+\code{q22}&01&\code{kagome_3ystar_clique_gap}\\
+\addlinespace[2pt]
+\code{ym23}&01&\code{alln_bakry_emery_lsi}\\
+&02&\code{helffer_sjostrand_mass_gap}\\
+\code{ym25}&01&\code{freudenthal_tits_branching}\\
+&02&\code{bianchi_cube_halo_cmi}\\
+\code{ym26}&01&\code{mercator_lidskii_schatten3}\\
+&02&\code{wall_breaker_gap_bounds}\\
+\code{ym27}&01&\code{frechet_lipschitz_contraction}\\
+&02&\code{two_loop_af_integral_summability}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reading the quantified statements behind the files}
+Free variables in a counterexample query stand for a possible violation. Unsatisfiability rules out a violation under the assertions in that file. For the first ABI obligation the numerator perturbations are \emph{integers} between the corresponding signed radius bounds. The scale is positive, the remainder lies in $[0,S)$ and $S r'\ge E+\rho$. The query asks for a product outside the returned enclosure. The direct proof of Theorem~\ref{t:mul} also covers real perturbations. The second ABI file uses real variables for the strict-negative predicate. The third compares an arithmetic right shift of a signed 64-bit bit-vector and its low-bit remainder against a 128-bit reconstruction, for shift counts from 0 to 63. Its bit-vector test complements the signed-magnitude argument in the implementation.
+
+In Q19 the overlap variable obeys $|c|\le\epsilon<1$ and $c^2+s^2=1$. The characteristic equation for the two-projector comparison is $\mu^2-2\mu+s^2=0$. Hence $(\mu-1)^2=c^2$ and $\mu\ge1-|c|\ge1-\epsilon$. The query with $\mu<1-\epsilon$ is inconsistent. Q20 adds positive projector weights and a candidate lower root. Q21 couples the singlet-cut inequality to a separate rational identity giving $\epsilon_N=1/[N(N-1)]$ for $N\ge3$. The Q22 scalar clique comparison gives another instructive example. Its premises include
+\[
+ h>0,\quad h^2+2h=s+n,\quad n\ge0,\quad s\ge3g_3h,\quad
+ 3E\ge g_Y h,\quad g_Y>0,\quad g_3>2/3.
+\]
+They imply $h\ge3g_3-2$ and $E\ge g_Y(g_3-2/3)$. This is precisely the lower bound negated in that file. The physical construction of the operators supplying $s,n,h$ is a separate premise \cite{formulas}.
+
+The YM23 scalar estimates use $N\ge2$ and $0<\beta<N^2/40$. For example $2N^2/\beta>80$ and $N/2-20\beta/N>0$ follow by multiplication by positive quantities. The YM25 halo comparison uses $t_0\ge0$ and $\sum_{i=1}^{5}t_i\ge t_0$ to deduce $\sum_{i=1}^{5}t_i^2\ge t_0^2/5$. YM26 bounds a cubic remainder and compares a parameter to the reciprocals of two gap scales. The last YM27 file supplies a telescoping inequality. With $u,b>0$ and $j\ge1$, it gives
+\[
+ \frac1{(u+jb)^2}\le
+ \frac1{b(u+(j-1)b)}-\frac1{b(u+jb)} .
+\]
+The right side equals $1/[(u+(j-1)b)(u+jb)]$. Summation over integer steps yields an upper bound $1/(bu)$ on the series. In each case the mathematical conclusion takes its domain from the asserted premises \cite{formulas}.
+
+\subsection{Certificate inventory and byte identity}
+Table~\ref{tab:files} lists the complete JSON input to \code{verify_zero_float_certs.py}. A top-level list contributes one item per element. A record with a list of matrix blocks contributes one item regardless of the number of blocks. An obstruction record counts once, with its nested certificate verified recursively. These rules explain how 15 files give 32 items. The three radii files and the thirteen Q-series items account for sixteen. The gauge series contributes the remaining sixteen \cite{catalog,replay}.
+
+\begin{table}[htbp]
+\caption{Certificate filenames relative to \code{certs/} and counts of top-level items. The catalog records each file's byte count and individual SHA-256 digest.}\label{tab:files}
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule File & Items\\
+\midrule
+\code{krawczyk_abi_q384_radii_v1.json}&1\\
+\code{krawczyk_hurwitz_2t_l2_v1.json}&1\\
+\code{krawczyk_nonhier_su2_rg_v1.json}&1\\
+\addlinespace[2pt]
+\code{q19_2d_aklt_local_gaps_sos_v1.json}&4\\
+\code{q19_2d_star_3_12_12_overlap_sos_v1.json}&1\\
+\code{q20_spin3_su3_aklt_local_gaps_sos_v1.json}&4\\
+\code{q21_sun_simplex_base_gaps_sos_v1.json}&2\\
+\code{q22_kagome_diamond_haldane_sos_v1.json}&2\\
+\addlinespace[2pt]
+\code{ym23_4d_plaq_hessian_and_balaban_sos_v1.json}&3\\
+\code{ym25_all_9_families_cartan_spd_v1.json}&1\\
+\code{ym25_balaban_neumann_tree_16x16_spd_v1.json}&1\\
+\code{ym26_star_decimation_obstruction_flips_v1.json}&8\\
+\code{ym26_wall1_balaban_dimock_ldlt_v1.json}&1\\
+\code{ym26_wall2b_all13_cartan_spd_v1.json}&1\\
+\code{ym27_all13_4color_2core_and_uv_cauchy_cert_v1.json}&1\\
+\midrule Total & 32\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $H$ denote SHA-256, $p$ a relative path encoded in UTF-8, $f_p$ the raw bytes at that path, and $\Vert$ byte concatenation. The catalog hashes files before parsing. In lexicographic path order its leaves and internal nodes are
+\begin{align}
+  \ell_p &= H(\mathtt{00}\Vert p\Vert\mathtt{00}\Vert H(f_p)),\label{eq:leaf}\\
+  v(a,b)&=H(\mathtt{01}\Vert a\Vert b).\label{eq:node}
+\end{align}
+Here $\mathtt{00}$ and $\mathtt{01}$ denote single bytes and a child digest occupies 32 raw bytes. The last node of an odd level is paired with itself. Starting from the 33 file leaves gives successive level sizes $17,9,5,3,2,1$. Recomputing the leaves from the JSON and SMT-LIB2 files yields the root in \code{CATALOG.json}:
+\begin{center}\small
+\code{67c7c4a6d52e7703ca567ba4bb1b512bc22c511b99e2793e273c55d8fc20546c}.
+\end{center}
+Renaming an input changes its path contribution. Reformatting a JSON object changes its byte digest even when the parsed fractions agree. The tree binds the archived input files. Compiled programs, the solver executable and newly emitted wire examples have distinct identities \cite{catalog,replay}.
+
+\section{Execution receipts and binary gate}\label{s:system}
+
+The test driver exercises the compiled arithmetic before printing each successful stage. Table~\ref{tab:receipts} gives the reported fields. The external replay independently parses the portable records, dispatches by schema and invokes a fresh solver process on each archived formula. It accepts a solver result when the process exits successfully and the last nonempty output line is \code{unsat}. A replay of this corpus should check both the requested count and the \code{z3_replayed} field, since the script also supports a run with the solver skipped \cite{driver,replay}.
+
+\begin{table}[htbp]
+\caption{Executable observations. The first four rows are C++ results. The last row is the independent file replay with Z3 4.15.4.}\label{tab:receipts}
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.77\linewidth}@{}}
+\toprule Stage & Receipt\\
+\midrule
+S1 & \code{q384_mul_neg=1}\quad \code{radii_poly=1}\quad \code{krawczyk_1d=1}\quad \code{float_reject=3/3}\\
+S2 & \code{crt_cases=32768}\quad \code{lane_cmp=1474560}\quad \code{factors=84}\quad \code{coords=64}\quad \code{diff=0}\quad \code{SOS blocks=3 dim=5}\\
+S3 & \code{groups=13}\quad \code{ir=13/13}\quad \code{vortex=10/10}\quad \code{uv_ax=13/13}\quad \code{uv_sm=13/13}\quad \code{q_A=1/160_kappa_lt_half=1}\quad \code{continuum_open=1}\\
+Morphisms & \code{items=16}\quad \code{max_rad_ulps=1}\quad \code{mismatches=0}\quad 831 SMT bytes and 1028 JSON bytes\\
+Files & 15 JSON files, 32 items passed, 0 float scalars, 18 of 18 queries unsatisfiable\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the binary inspection measures}
+The binary target is \code{x86_64 Linux}. The C++17 library and test driver use general-register integer compilation with the following options:
+\begin{center}\footnotesize
+\code{-std=c++17 -O3 -fno-exceptions -fno-rtti -mno-sse -mno-avx -Wall -Wextra -Werror}
+\end{center}
+The shared library is built from the four translation units in \code{src/} as position-independent code. The executable links the test driver against that library. Disassembling the executable sections of these two ELF objects gives integer, memory and control instructions. Inspection covers hardware floating-point opcodes and floating-point or vector registers. Dynamic dependencies and symbol tables provide the corresponding check for BLAS libraries and imported BLAS routines. The two object-level receipts are
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
+\code{libzerofp_cap.so: HW_FP=0 BLAS=0}\\
+\code{tests/verify_zerofp_cap: HW_FP=0 BLAS=0}
+\end{tabular}
+\end{center}
+These counts describe the two inspected binaries. The runtime dependencies are separately linked, and the Python and Z3 processes execute their own images. The opcode inspection and the portable rational comparison thus test different properties of the system \cite{header,dyadic,crt,gauge,morph,driver}.
+
+\subsection{Reproducing the numerical and corpus checks}
+After building the library and driver from the source root, run the compiled binary \code{tests/verify_zerofp_cap}. Exit codes $1,2,3,4$ identify the S1, S2, S3 and morphism stages, respectively. For the portable path, place Z3 4.15.4 on the command path and run
+\begin{center}\small
+\code{python3 scripts/verify_zero_float_certs.py --root .}
+\end{center}
+A matching run prints the 15/32 and 18/18 counts, a true replay flag, overall success, and the root following \eqref{eq:node}. The driver checks the syntactic markers in the emitted SMT string. A separate solver invocation on that generated string verifies its satisfiability status. The file loop covers the archived serialization in Table~\ref{tab:smt} \cite{driver,replay,catalog}.
+
+The three translations retain different information about the underlying mathematics. A reconstructed scalar agrees with a unique rational inside an explicit box. A strict matrix witness excludes every nonzero counterexample vector. A radii record allows the contraction inequalities to be recomputed from its exact coefficients. Each conclusion is reproducible with the witness and domain stated alongside it.
+
+\begin{thebibliography}{99}
+\bibitem{abi} D. T. Foss, \emph{ZeroFP-CAP shared ABI}, \path{include/zerofp_cap_abi.h}, constants, ball layout, group specifications and report fields, 2026.
+\bibitem{header} D. T. Foss, \emph{Multi-limb arithmetic and exact rational types}, \path{include/zerofp_cap.hpp}, integer shifts, wide products, ball constructors, predicates and \code{Rational128}, 2026.
+\bibitem{dyadic} D. T. Foss, \emph{Radii and one-dimensional Krawczyk verifiers}, \path{src/dyadic_krawczyk.cpp}, token scanning and the two contraction entry points, 2026.
+\bibitem{crt} D. T. Foss, \emph{OP31 rational and spectral kernel}, \path{src/swar_crt15_sos.cpp}, idempotents, reconstruction, tensor test, block and Knabe evaluators, 2026.
+\bibitem{gauge} D. T. Foss, \emph{Lattice gauge verification}, \path{src/lattice_gauge_smt.cpp}, the thirteen group records, geometric sum and audit predicates, 2026.
+\bibitem{morph} D. T. Foss, \emph{C++17 transformation morphisms}, \path{src/morphisms.cpp}, rational and CRT conversion, SMT emission and hashed JSON serialization, 2026.
+\bibitem{driver} D. T. Foss, \emph{Compiled verification suite}, \path{tests/verify_zerofp_cap.cpp}, S1--S3 instances, matrix factors, scalar comparisons and wire fixtures, 2026.
+\bibitem{certdata} D. T. Foss, \emph{Zero-float certificate records}, \path{certs/}, the fifteen JSON files indexed in Table~\ref{tab:files}, 2026.
+\bibitem{formulas} D. T. Foss, \emph{Standalone SMT-LIB2 obligations}, \path{smt2/}, the eighteen queries indexed in Table~\ref{tab:smt}, 2026.
+\bibitem{replay} D. T. Foss, \emph{External exact verification and catalog generation}, \path{scripts/verify_zero_float_certs.py}, fraction replay, per-file solver processes and Merkle construction, 2026.
+\bibitem{catalog} D. T. Foss, \emph{ZeroFP-CAP certificate catalog}, \path{CATALOG.json}, file sizes, item counts, SHA-256 digests, solver responses and corpus root, 2026.
+\end{thebibliography}
+\end{document}

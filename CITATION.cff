@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, certificate corpus, or monograph, please cite it using the metadata below."
+title: "ZeroFP-CAP: Zero-Float Dyadic Ball Arithmetic, 15-Prime SWAR Modular Rational Reconstruction, and Certified SMT-LIB2 Proof Corpora"
+authors:
+  - family-names: "Foss"
+    given-names: "David Tom"
+    affiliation: "Wirkung Inc."
+    email: "david@wirku.ng"
+repository-code: "https://github.com/wirkung-research/zerofp-cap"
+url: "https://wirku.ng"
+license: "PolyForm-Noncommercial-1.0.0"
+date-released: "2026-12-14"
+keywords:
+  - zero-float-cap
+  - dyadic-ball-arithmetic
+  - krawczyk-contraction
+  - swar-crt15
+  - rational-sos
+  - lattice-gauge-certificates
+  - smt-lib2-unsat

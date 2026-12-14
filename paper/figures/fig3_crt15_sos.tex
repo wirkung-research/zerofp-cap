@@ -1,0 +1,27 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.45,4.9);
+\hd{4.62}{Residues and positive forms}
+\draw[silv] (0,4.24)--(14.4,4.24);
+\draw[silv] (7.10,.28)--(7.10,4.03);
+\node[anchor=west,font=\small\sffamily\bfseries,text=bluep] at (.12,3.88){A tensor coordinate in two representations};
+\node[anchor=west,font=\small\sffamily\bfseries,text=bluep] at (7.47,3.88){A quadratic form in three squares};
+\node (a) at (1.43,3.10){$(u_j,v_j,w_j)_j$};
+\node (b) at (5.30,3.10){$\sum_j u_jv_jw_j$};
+\node (c) at (1.43,1.70){$(u_j,v_j,w_j)_{j,p}$};
+\node (d) at (5.30,1.70){$(\sum_j u_jv_jw_j)_p$};
+\draw[main,arr] (a.east)--(b.west);
+\draw[main,arr] (c.east)--(d.west);
+\draw[aux,arr] (a.south)--node[midway,left,micro]{unpack} (c.north);
+\draw[aux,arr] (b.south)--node[midway,right,micro]{unpack} (d.north);
+\node[anchor=west,micro,text=muted] at (.12,.92){Seven products per coordinate, fifteen primes $p$.};
+\node[anchor=west,micro,text=muted] at (.12,.45){Both paths recover the same $64$ coordinates.};
+\node[anchor=west] at (7.47,3.10){$y=L^{\mathsf T}x,\qquad x^{\mathsf T} Mx=\sum_{k=1}^3 D_k y_k^2$};
+\node[anchor=west,smaller] at (7.47,2.37){$D=(4,\,4,\,83/16)$};
+\node[anchor=west,smaller] at (7.47,1.70){$\det L=1\quad\Longrightarrow\quad x\ne0\ \Rightarrow\ y\ne0$};
+\draw[pulse] (7.48,1.12)--(7.48,.39);
+\node[anchor=west,micro] at (7.70,.92){A negative or zero value at $x\ne0$};
+\node[anchor=west,micro] at (7.70,.48){would contradict the displayed identity.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,16 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.45,5.60);
+\hd{5.30}{Witness transformations}
+\draw[silv] (0,4.90)--(14.4,4.90);
+\tikzset{port/.style={draw=bluep!65,fill=bluep!3,minimum width=4.82cm,minimum height=1.14cm,align=center,font=\small,inner sep=3pt},target/.style={port,draw=rust!70,fill=rust!3}}
+\node[port] (s2) at (2.59,3.80){\textbf{S2}\quad Exact rational data\\$u/v$, CRT residue, or $M,L,D$};
+\node[port] (s1) at (11.80,3.80){\textbf{S1}\quad Dyadic balls\\$(m,r)$ and the radii bounds};
+\node[target] (f) at (2.59,.88){\textbf{S3}\quad SMT-LIB2\\negated quadratic-form inequality};
+\node[target] (j) at (11.80,.88){\textbf{S3}\quad JSON and digest\\exact coefficient endpoints};
+\draw[main,arr] (s2.east)--node[above,smaller]{$\Phi_{1\leftrightarrow2}$} node[below,micro]{lift and enclose} (s1.west);
+\draw[main,arr] (s2.south)--node[right,smaller]{$\Phi_{2\to3}$} node[left,micro]{SOS} (f.north);
+\draw[main,arr] (s1.south)--node[right,smaller]{$\Phi_{1\to3}$} node[left,micro]{radii} (j.north);
+\end{tikzpicture}
+\end{document}

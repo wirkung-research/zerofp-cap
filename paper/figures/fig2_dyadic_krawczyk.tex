@@ -1,0 +1,31 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.45,5.25);
+\hd{4.97}{Two enclosure checks}
+\draw[silv] (0,4.60)--(14.4,4.60);
+\node[anchor=west,font=\small\sffamily\bfseries,text=bluep] at (.12,4.24){Signed product at scale $S=4$};
+\node[anchor=west,micro,text=muted] at (.12,3.87){Raw product units};
+\draw[silv] (4.45,3.77)--(13.95,3.77);
+\foreach \x/\lab in {4.7/-24,6.95/-20,9.20/-16,11.45/-12,13.7/-8}{
+  \draw[silv] (\x,3.70)--(\x,3.84);
+  \node[anchor=south,micro] at (\x,3.83){$\lab$};}
+\node[anchor=west,smaller] at (.12,3.24){Returned ball};
+\draw[main,line width=1.35pt] (4.70,3.24)--(13.70,3.24);
+\foreach \x in {4.70,13.70} {\draw[main] (\x,3.12)--(\x,3.36);}
+\node[anchor=west,smaller] at (.12,2.72){Exact product range};
+\draw[pulse,line width=1.35pt] (6.95,2.72)--(12.575,2.72);
+\foreach \x in {6.95,12.575} {\fill[rust] (\x,2.72) circle (1.8pt);}
+\draw[silv!70] (.12,2.33)--(14.28,2.33);
+\node[anchor=west,font=\small\sffamily\bfseries,text=bluep] at (.12,1.98){Krawczyk image for $x^2-2$};
+\node[anchor=west,micro,text=muted] at (.12,1.58){Coordinate $7000(x-x_0)$};
+\draw[main,line width=.9pt] (4.7,1.10)--(13.7,1.10);
+\foreach \x/\lab in {4.7/-70,9.2/0,13.7/70}{
+  \draw[main] (\x,1.00)--(\x,1.20);
+  \node[anchor=north,micro] at (\x,.93){$\lab$};}
+\draw[rust,line width=3pt] (9.1357,1.10)--(9.2643,1.10);
+\draw[pulse] (9.26,1.23)--(9.67,1.60)--(10.03,1.60);
+\node[anchor=west,micro,text=rust] at (10.13,1.60){$|K-x_0|\le 1/7000$};
+\node[anchor=west,micro,text=muted] at (.12,.29){The blue endpoints give $x_0\pm 1/100$. The red segment bounds the displacement of the image.};
+\end{tikzpicture}
+\end{document}

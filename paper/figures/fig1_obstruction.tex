@@ -1,0 +1,24 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.45,4.76);
+\hd{4.48}{Three structural obstructions}
+\draw[silv] (0,4.13)--(14.4,4.13);
+\node[anchor=west,font=\small\sffamily\bfseries,text=muted] at (.12,3.83){What a representation loses};
+\node[anchor=west,font=\small\sffamily\bfseries,text=bluep] at (7.53,3.83){What the verifier observes};
+\foreach \y in {2.52,1.30} {\draw[silv!65] (.12,\y)--(14.28,\y);}
+\foreach \y in {3.04,1.83,.62} {\draw[main,arr] (6.70,\y)--(7.30,\y);}
+\node[anchor=west] at (.12,3.30){Binary64 alignment rounds away a unit};
+\node[anchor=west,micro,text=muted] at (.12,2.85){$2^{53}+1$ lies halfway between adjacent values.};
+\node[anchor=west] at (7.53,3.30){An interval and its overflow bit};
+\node[anchor=west,micro,text=muted] at (7.53,2.85){The discarded remainder enters the radius.};
+\node[anchor=west] at (.12,2.08){Reduction identifies different integers};
+\node[anchor=west,micro,text=muted] at (.12,1.64){$a$ and $a+M$ have identical residues.};
+\node[anchor=west] at (7.53,2.08){A bounded, reduced rational lift};
+\node[anchor=west,micro,text=muted] at (7.53,1.64){Fifteen residues determine a fraction in its box.};
+\node[anchor=west] at (.12,.86){A rounded eigenvalue loses its sign margin};
+\node[anchor=west,micro,text=muted] at (.12,.41){Perturbing a diagonal entry can change inertia.};
+\node[anchor=west] at (7.53,.86){A quadratic form with an exact witness};
+\node[anchor=west,micro,text=muted] at (7.53,.41){An $LDL^{\mathsf T}$ identity gives a sum of squares.};
+\end{tikzpicture}
+\end{document}

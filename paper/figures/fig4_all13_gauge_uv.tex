@@ -1,0 +1,33 @@
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,-.18) rectangle (14.45,7.53);
+\hd{7.25}{Ultraviolet contraction by group}
+\draw[silv] (0,6.87)--(14.4,6.87);
+\node[anchor=west,smaller] at (.12,6.50){$10^3\kappa_{\rm Lip}$};
+\fill[bluep] (7.75,6.50) circle (2.1pt);
+\node[anchor=west,smaller] at (7.93,6.50){Axial};
+\draw[rust,line width=.85pt,fill=white] (9.82,6.43) rectangle (9.96,6.57);
+\node[anchor=west,smaller] at (10.08,6.50){Smeared};
+\foreach \k in {450,460,470,480,490,500}{
+  \pgfmathsetmacro{\xx}{2.05+(\k-450)*.218}
+  \draw[silv!65] (\xx,.46)--(\xx,5.95);
+  \node[micro,anchor=south] at (\xx,5.98){$\k$};}
+\draw[pulse,dashed] (12.95,.46)--(12.95,5.95);
+\foreach \g/\a/\s [count=\j from 0] in {
+ {\mathrm{SU}(2)}/488.902/491.630,{\mathrm{SU}(3)}/498.032/455.751,
+ {\mathrm{Sp}(2)}/472.272/474.444,{G_2}/490.554/493.566,
+ {\mathrm{SU}(4)}/497.396/457.738,{\mathrm{Sp}(3)}/471.268/473.494,
+ {\mathrm{SU}(5)}/484.829/487.381,{\mathrm{Spin}(7)}/471.268/473.494,
+ {\mathrm{Spin}(8)}/487.800/490.770,{F_4}/493.721/496.422,
+ {E_6}/465.665/467.650,{E_7}/455.658/457.310,{E_8}/496.928/455.781}{
+  \pgfmathsetmacro{\yy}{5.72-.421*\j}
+  \pgfmathsetmacro{\xa}{2.05+(\a-450)*.218}
+  \pgfmathsetmacro{\xs}{2.05+(\s-450)*.218}
+  \node[anchor=west,micro] at (.12,\yy){$\g$};
+  \draw[silv!45,line width=.35pt] (2.05,\yy)--(12.95,\yy);
+  \fill[bluep] (\xa,\yy+.044) circle (2.05pt);
+  \draw[rust,line width=.78pt,fill=white] (\xs-.065,\yy-.109) rectangle (\xs+.065,\yy+.021);}
+\node[anchor=west,micro,text=muted] at (.12,.10){The dashed line is the strict threshold $\kappa_{\rm Lip}=1/2$.};
+\end{tikzpicture}
+\end{document}

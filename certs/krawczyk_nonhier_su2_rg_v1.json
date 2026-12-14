@@ -1,0 +1,10 @@
+{
+  "schema": "krawczyk_cap_cert_v1",
+  "claim": "Unique locally attracting confining fixed point x*=0 of coupled 6D non-hierarchical 4D SU(2) RG in B_inf(0, 1/5)",
+  "Y_0": "0/1",
+  "Z_0": "0/1",
+  "Z_1": "1/10",
+  "Z_tail": "0/1",
+  "Z_2": "1/2",
+  "r_star": "1/5"
+}

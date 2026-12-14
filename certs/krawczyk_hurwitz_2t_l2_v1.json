@@ -1,0 +1,39 @@
+{
+  "schema": "krawczyk_cap_cert_v1",
+  "claim": "Zero-FP (HW_FP=0, BLAS=0) Banach Krawczyk Eigenpair Enclosure on Physical GeoFull L=2 Hurwitz-2T (dim=192): |lam* - 25915482952/2^40| <= 1/1073741824",
+  "Y_0": {
+    "mid_hex": "0x129",
+    "rad_hex": "0x0",
+    "frac_bits": 40,
+    "overflow": false
+  },
+  "Z_0": {
+    "mid_hex": "0x499",
+    "rad_hex": "0x0",
+    "frac_bits": 40,
+    "overflow": false
+  },
+  "Z_1": {
+    "mid_hex": "0x0",
+    "rad_hex": "0x0",
+    "frac_bits": 40,
+    "overflow": false
+  },
+  "Z_tail": {
+    "mid_hex": "0x0",
+    "rad_hex": "0x0",
+    "frac_bits": 40,
+    "overflow": false
+  },
+  "Z_2": {
+    "mid_hex": "0x6c901559b61ac0",
+    "rad_hex": "0x0",
+    "frac_bits": 40,
+    "overflow": false
+  },
+  "r_star": "1/1073741824",
+  "enclosure": {
+    "lam_mid_q40": "25915482952/1099511627776",
+    "rayleigh_q40": "25915482947/1099511627776"
+  }
+}
